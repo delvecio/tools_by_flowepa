@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tools by flowepa</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:           #f4f7f4;
+    --surface:      #ffffff;
+    --surface-2:    #eef4ee;
+    --border:       #d0e0d0;
+    --border-focus: #2e8b4a;
+    --text:         #1a2e1f;
+    --muted:        #6b8f72;
+    --accent:       #2e8b4a;
+    --accent-light: #e6f4ea;
+    --accent-mid:   #4aad66;
+    --accent-dark:  #1f6634;
+    --amber:        #b45309;
+    --amber-light:  #fef3c7;
+    --blue:         #1d6fa4;
+    --blue-light:   #e0f0fb;
+    --red:          #c0392b;
+    --red-light:    #fdecea;
+    --mono:         'JetBrains Mono', monospace;
+    --sans:         'Inter', sans-serif;
+    --radius:       6px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1.5px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    flex-shrink: 0;
+  }
+
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px 12px 0;
+    border-right: 1px solid var(--border);
+    margin-right: 20px;
+  }
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-icon svg { width: 16px; height: 16px; fill: white; }
+  .logo-text {
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .logo-text span { color: var(--accent); }
+  .logo-version {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* ── XPath bar in header ── */
+  .xpath-bar {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+  }
+  .xpath-label {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  #xpath-input {
+    flex: 1;
+    max-width: 480px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    padding: 6px 11px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  #xpath-input:focus { border-color: var(--border-focus); background: white; }
+  #xpath-input::placeholder { color: var(--muted); opacity: 0.7; }
+
+  .status-pill {
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .status-ok   { background: var(--accent-light); color: var(--accent-dark); }
+  .status-err  { background: var(--red-light);    color: var(--red); }
+  .status-info { background: var(--blue-light);   color: var(--blue); }
+
+  /* ── Main layout ── */
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    height: calc(100vh - 57px);
+    overflow: hidden;
+  }
+
+  .pane {
+    display: flex;
+    flex-direction: column;
+    border-right: 1.5px solid var(--border);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .pane:last-child { border-right: none; }
+
+  .pane-header {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    background: var(--surface-2);
+    gap: 8px;
+  }
+  .pane-label {
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .pane-actions {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border: 1.5px solid var(--border);
+    background: white;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: all 0.12s;
+    white-space: nowrap;
+    line-height: 1.4;
+  }
+  .btn:hover   { background: var(--surface-2); border-color: var(--accent); color: var(--accent-dark); }
+  .btn:active  { transform: translateY(1px); }
+
+  .btn-green  { border-color: var(--accent);     color: var(--accent-dark);  background: var(--accent-light); }
+  .btn-green:hover  { background: #d4edda; border-color: var(--accent-dark); }
+
+  .btn-blue   { border-color: #7fb8d8; color: var(--blue); background: var(--blue-light); }
+  .btn-blue:hover   { background: #cce4f5; border-color: var(--blue); }
+
+  .btn-ghost  { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn-ghost:hover  { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+
+  .btn.loading { opacity: 0.45; pointer-events: none; }
+
+  /* ── Textareas ── */
+  textarea {
+    flex: 1;
+    background: white;
+    border: none;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+    padding: 14px 16px;
+    resize: none;
+    outline: none;
+    width: 100%;
+    tab-size: 2;
+    overflow-y: auto;
+  }
+  textarea:focus { background: #fcfffe; }
+  textarea::placeholder { color: var(--muted); opacity: 0.55; }
+  textarea[readonly] { color: #3a5a42; background: #f9fdf9; }
+
+  /* ── Scrollbars ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* ── Mobile ── */
+  @media (max-width: 640px) {
+    main { grid-template-columns: 1fr; height: auto; overflow: visible; }
+    .pane { min-height: 260px; border-right: none; border-bottom: 1.5px solid var(--border); }
+    .xpath-bar { flex-wrap: wrap; }
+    #xpath-input { max-width: 100%; }
+    header { flex-wrap: wrap; padding-bottom: 8px; }
+    .xpath-bar { padding: 0 0 4px 0; width: 100%; }
+    .logo-wrap { border-right: none; padding-right: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap">
+    <div class="logo-icon">
+      <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 3h4v2H4v6h2v2H2V3zm8 0h4v10h-4v-2h2V5h-2V3zm-3 2l2 3-2 3H6l2-3-2-3h1z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">Tools by <span>flowepa</span></div>
+      <div class="logo-version">v1.1.0</div>
+    </div>
+  </div>
+
+  <div class="xpath-bar">
+    <span class="xpath-label">XPath</span>
+    <input id="xpath-input" type="text"
+      placeholder="bijv. //item/@id  ·  /root/users/user[1]/name  ·  //tag/text()"
+      autocomplete="off" spellcheck="false"/>
+    <button class="btn btn-green" id="btn-xpath">Evalueer</button>
+    <span class="status-pill status-info" id="status" style="display:none"></span>
+  </div>
+</header>
+
+<main>
+  <!-- SOURCE -->
+  <div class="pane">
+    <div class="pane-header">
+      <span class="pane-label">source</span>
+      <div class="pane-actions">
+        <button class="btn btn-green" id="btn-xml-xsd">XML → XSD</button>
+        <button class="btn btn-green" id="btn-xml-json">XML → JSON</button>
+        <button class="btn btn-blue"  id="btn-json-xml">JSON → XML</button>
+        <button class="btn btn-ghost" id="btn-clear-src">✕</button>
+      </div>
+    </div>
+    <textarea id="source"
+      placeholder="Plak hier je XML of JSON payload…"
+      spellcheck="false"></textarea>
+  </div>
+
+  <!-- RESULT -->
+  <div class="pane">
+    <div class="pane-header">
+      <span class="pane-label">result</span>
+      <div class="pane-actions">
+        <button class="btn btn-ghost" id="btn-copy">⎘ copy</button>
+        <button class="btn btn-ghost" id="btn-clear-res">✕</button>
+      </div>
+    </div>
+    <textarea id="result" readonly
+      placeholder="Resultaat verschijnt hier…"
+      spellcheck="false"></textarea>
+  </div>
+</main>
+
+<script>
+  const src  = document.getElementById('source');
+  const res  = document.getElementById('result');
+  const stat = document.getElementById('status');
+  const xpIn = document.getElementById('xpath-input');
+
+  function showStatus(msg, type) {
+    stat.textContent = msg;
+    stat.className = 'status-pill status-' + type;
+    stat.style.display = '';
+    clearTimeout(showStatus._t);
+    showStatus._t = setTimeout(() => { stat.style.display = 'none'; }, 3500);
+  }
+
+  async function callApi(endpoint, body, btnId) {
+    const btn = document.getElementById(btnId);
+    btn.classList.add('loading');
+    try {
+      const r = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await r.json();
+      if (!r.ok || data.error) { showStatus(data.error || 'Fout opgetreden', 'err'); return null; }
+      return data.result;
+    } catch (e) {
+      showStatus('Verbindingsfout: ' + e.message, 'err');
+      return null;
+    } finally {
+      btn.classList.remove('loading');
+    }
+  }
+
+  // XML → XSD
+  document.getElementById('btn-xml-xsd').addEventListener('click', async () => {
+    const xml = src.value.trim();
+    if (!xml) return showStatus('Plak eerst een XML payload in source', 'err');
+    const result = await callApi('/api/xml-to-xsd', { xml }, 'btn-xml-xsd');
+    if (result !== null) { res.value = result; showStatus('XSD gegenereerd ✓', 'ok'); }
+  });
+
+  // XML → JSON
+  document.getElementById('btn-xml-json').addEventListener('click', async () => {
+    const xml = src.value.trim();
+    if (!xml) return showStatus('Plak eerst een XML payload in source', 'err');
+    const result = await callApi('/api/xml-to-json', { xml }, 'btn-xml-json');
+    if (result !== null) { res.value = result; showStatus('JSON gegenereerd ✓', 'ok'); }
+  });
+
+  // JSON → XML
+  document.getElementById('btn-json-xml').addEventListener('click', async () => {
+    const json = src.value.trim();
+    if (!json) return showStatus('Plak eerst een JSON payload in source', 'err');
+    const result = await callApi('/api/json-to-xml', { json }, 'btn-json-xml');
+    if (result !== null) { res.value = result; showStatus('XML gegenereerd ✓', 'ok'); }
+  });
+
+  // XPath
+  async function runXPath() {
+    const xml   = src.value.trim();
+    const xpath = xpIn.value.trim();
+    if (!xml)   return showStatus('Source moet een XML bevatten', 'err');
+    if (!xpath) return showStatus('Vul een XPath expressie in', 'err');
+    const result = await callApi('/api/xpath', { xml, xpath }, 'btn-xpath');
+    if (result !== null) { res.value = result; showStatus('XPath geëvalueerd ✓', 'ok'); }
+  }
+  document.getElementById('btn-xpath').addEventListener('click', runXPath);
+  xpIn.addEventListener('keydown', e => { if (e.key === 'Enter') runXPath(); });
+
+  // Copy
+  document.getElementById('btn-copy').addEventListener('click', () => {
+    if (!res.value) return;
+    navigator.clipboard.writeText(res.value).then(() => showStatus('Gekopieerd ✓', 'ok'));
+  });
+
+  // Clear
+  document.getElementById('btn-clear-src').addEventListener('click', () => { src.value = ''; src.focus(); });
+  document.getElementById('btn-clear-res').addEventListener('click', () => { res.value = ''; });
+</script>
+
+</body>
+</html>
